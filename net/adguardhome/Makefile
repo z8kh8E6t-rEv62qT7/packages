@@ -3,24 +3,24 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=adguardhome
-PKG_VERSION:=0.107.76
-PKG_RELEASE:=1
+PKG_VERSION:=1.0.1
+PKG_RELEASE:=2
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/AdguardTeam/AdGuardHome/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=ba28f757c363815344313386f6f6b664594d4e485246aee37e8ed219ddedb0d0
+PKG_HASH:=4ebc7855bef72880b2aeb0fd0334dc9453160315e2703d218a2f9734986013aa
 PKG_BUILD_DIR:=$(BUILD_DIR)/AdGuardHome-$(PKG_VERSION)
 
 FRONTEND_DEST:=$(PKG_NAME)-frontend-$(PKG_VERSION).tar.gz
 FRONTEND_URL:=https://github.com/AdguardTeam/AdGuardHome/releases/download/v$(PKG_VERSION)/
-FRONTEND_HASH:=49647b57b2444a1b111b7bace4f9405c4dab51c554c914076cb6fc5ad294f706
+FRONTEND_HASH:=b17b684eb57289455c620164f8734b06546e01f52424c3709ee6cf9656edddc9
 
 PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=LICENSE.txt
 PKG_CPE_ID:=cpe:/a:adguard:adguardhome
-PKG_MAINTAINER:=Dobroslaw Kijowski <dobo90@gmail.com>, George Sapkin <george@sapk.in>
+PKG_MAINTAINER:=George Sapkin <george@sapk.in>
 
-PKG_BUILD_DEPENDS:=golang/host
+PKG_BUILD_DEPENDS:=golang1.27/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
@@ -29,10 +29,10 @@ GO_PKG_BUILD_PKG:=$(GO_PKG)
 
 GO_PKG_LDFLAGS_X:= \
 	$(GO_PKG)/internal/version.channel=release \
-	$(GO_PKG)/internal/version.version=v$(PKG_VERSION) \
 	$(GO_PKG)/internal/version.committime=$(SOURCE_DATE_EPOCH) \
 	$(GO_PKG)/internal/version.goarm=$(GO_ARM) \
-	$(GO_PKG)/internal/version.gomips=$(GO_MIPS)
+	$(GO_PKG)/internal/version.gomips=$(GO_MIPS) \
+	$(GO_PKG)/internal/version.version=v$(PKG_VERSION)
 
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/golang/golang-package.mk
@@ -52,14 +52,15 @@ define Package/adguardhome/conffiles
 endef
 
 define Package/adguardhome/description
-  Free and open source, powerful network-wide ads and trackers blocking DNS server.
+  Free and open source, powerful network-wide ads and trackers blocking DNS
+  server.
 endef
 
 define Download/adguardhome-frontend
-	URL:=$(FRONTEND_URL)
-	URL_FILE:=AdGuardHome_frontend.tar.gz
-	FILE:=$(FRONTEND_DEST)
-	HASH:=$(FRONTEND_HASH)
+  URL:=$(FRONTEND_URL)
+  URL_FILE:=AdGuardHome_frontend.tar.gz
+  FILE:=$(FRONTEND_DEST)
+  HASH:=$(FRONTEND_HASH)
 endef
 
 define Build/Prepare

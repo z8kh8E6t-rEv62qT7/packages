@@ -57,19 +57,24 @@ boot() {
 }
 
 start_service() {
-	if "${ban_init}" enabled; then
-		f_rmpid
-		procd_open_instance "banip-service"
-		procd_set_param command "${ban_service}" "${@:-"${action}"}"
-		procd_set_param pidfile "${ban_pidfile}"
-		procd_set_param nice "$(uci_get banip global ban_nicelimit "0")"
-		procd_set_param limits nofile="$(uci_get banip global ban_filelimit "1024")"
-		procd_set_param stdout 0
-		procd_set_param stderr 1
-		procd_close_instance
-	else
-		f_log "err" "banIP service autostart is disabled"
+	if [ "${1}" = "refresh" ]; then
+		f_conf
+		if f_refresh; then
+			rm -rf "${ban_lock}"
+			return 0
+		fi
 	fi
+	f_rmpid
+	read -r ban_nonce _ <"/proc/uptime"
+	procd_open_instance "banip-service"
+	procd_set_param command "${ban_service}" "${action}"
+	procd_set_param env ban_nonce="${ban_nonce}"
+	procd_set_param pidfile "${ban_pidfile}"
+	procd_set_param nice "$(uci_get banip global ban_nicelimit "0")"
+	procd_set_param limits nofile="$(uci_get banip global ban_filelimit "1024")"
+	procd_set_param stdout 0
+	procd_set_param stderr 1
+	procd_close_instance
 }
 
 reload_service() {
@@ -122,6 +127,6 @@ service_triggers() {
 
 	PROCD_RELOAD_DELAY="$((delay * 1000))"
 	for iface in ${trigger}; do
-		procd_add_interface_trigger "interface.*.up" "${iface}" "${ban_init}" start
+		procd_add_interface_trigger "interface.*" "${iface}" "${ban_init}" start refresh
 	done
 }
